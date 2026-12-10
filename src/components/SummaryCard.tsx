@@ -1,5 +1,6 @@
 import { ClipboardCopy, Download } from 'lucide-react'
 import { useState } from 'react'
+import { downloadText } from '../lib/download'
 
 export function SummaryCard({ text }: { text: string }) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle')
@@ -14,13 +15,7 @@ export function SummaryCard({ text }: { text: string }) {
   }
 
   function download() {
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
-    const link = document.createElement('a')
-    link.href = url
-    link.download = 'somasignal-resumo.txt'
-    link.click()
-    // Alguns navegadores ainda estão a ler o ficheiro quando click() regressa.
-    window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
+    downloadText('somasignal-resumo.txt', text, 'text/plain')
   }
 
   return (

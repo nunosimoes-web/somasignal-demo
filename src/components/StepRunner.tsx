@@ -1,6 +1,8 @@
-import { Check, Play, Square } from 'lucide-react'
+import { CalendarPlus, Check, Play, Square } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Plan } from '../data/plans'
+import { downloadText } from '../lib/download'
+import { buildReminderIcs, REMINDER_DAYS } from '../lib/reminder'
 import { describeChange, type CheckIn } from '../lib/summary'
 
 type Stage = 'before' | 'running' | 'after' | 'done'
@@ -61,6 +63,7 @@ export function StepRunner({
   const [after, setAfter] = useState<number | null>(null)
   const [remaining, setRemaining] = useState(plan.seconds)
   const [saved, setSaved] = useState<'idle' | 'ok' | 'failed'>('idle')
+  const [reminded, setReminded] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
 
   function go(next: Stage) {
@@ -91,6 +94,7 @@ export function StepRunner({
     setAfter(null)
     setRemaining(plan.seconds)
     setSaved('idle')
+    setReminded(false)
     go('before')
   }
 
@@ -193,6 +197,24 @@ export function StepRunner({
               O navegador não deixou guardar. Podes copiar o resumo mais abaixo.
             </p>
           ) : null}
+          <div className="reminder">
+            <button
+              className="text-button"
+              type="button"
+              onClick={() => {
+                const pageUrl = `${window.location.origin}${import.meta.env.BASE_URL}`
+                downloadText('somasignal-lembrete.ics', buildReminderIcs(new Date(), pageUrl), 'text/calendar')
+                setReminded(true)
+              }}
+            >
+              <CalendarPlus size={15} aria-hidden="true" /> Lembrar-me de repetir daqui a {REMINDER_DAYS} dias
+            </button>
+            <p className="field-hint" role="status">
+              {reminded
+                ? 'Ficheiro de calendário descarregado. Abre-o para criar o evento; podes mudar a data.'
+                : 'Cria um evento no teu calendário, sem a zona nem os valores de dor.'}
+            </p>
+          </div>
         </>
       ) : null}
     </div>

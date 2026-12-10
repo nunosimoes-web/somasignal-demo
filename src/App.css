@@ -1079,6 +1079,62 @@ main {
   font-variant-numeric: tabular-nums;
 }
 
+/* ---------- Regresso: último registo no topo ---------- */
+
+.return-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+  margin-top: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--brand);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.return-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+
+.return-card h2 svg {
+  color: var(--brand);
+}
+
+.return-card p {
+  margin-top: 6px;
+  color: var(--ink-soft);
+}
+
+.return-card p b {
+  font-variant-numeric: tabular-nums;
+}
+
+.return-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.journal-head h2 {
+  scroll-margin-top: 76px;
+}
+
+.reminder {
+  margin-top: 14px;
+}
+
+.reminder .text-button {
+  padding-left: 0;
+}
+
 /* ---------- Secções da landing ---------- */
 
 .section {
@@ -1301,6 +1357,44 @@ main {
   user-select: all;
 }
 
+.partners .text-button.on-dark {
+  margin-top: 8px;
+  padding-left: 0;
+  color: #fff;
+}
+
+.partners .text-button.on-dark:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.partners .sample {
+  margin-top: 18px;
+}
+
+.partners .sample summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.partners .sample pre {
+  max-height: 320px;
+  margin-top: 10px;
+  padding: 14px;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.for-pros {
+  margin-top: 16px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
 .footer {
   display: grid;
   gap: 8px;
@@ -1355,7 +1449,8 @@ main {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .topbar nav a:not(.nav-cta) {
+  /* O contacto fica sempre à mão: é o único caminho de quem vem avaliar a demo. */
+  .topbar nav a:not(.nav-cta):not(.nav-keep) {
     display: none;
   }
 
@@ -1383,6 +1478,33 @@ main {
 @media (max-width: 560px) {
   main {
     padding: 0 12px 40px;
+  }
+
+  /* A barra tem de caber com qualquer tipo de letra: as do Android e do Linux são mais largas que as do macOS. */
+  .topbar {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .topbar nav {
+    flex-shrink: 0;
+    gap: 2px;
+  }
+
+  .topbar nav a {
+    padding: 8px 6px;
+  }
+
+  .topbar nav a.nav-cta {
+    margin-left: 2px;
+    padding-inline: 10px;
+  }
+
+  .brand-mark {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 16px;
+    white-space: nowrap;
   }
 
   .lead {
@@ -1425,6 +1547,12 @@ main {
   .limits,
   .partners {
     padding: 22px;
+  }
+
+  @media (max-width: 420px) {
+    .brand-mark svg {
+      display: none;
+    }
   }
 
   .chat-input button[type='submit'] span {

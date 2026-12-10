@@ -14,18 +14,23 @@ export type SafetyState = 'unchecked' | 'clear' | 'flagged'
 function Exploration({
   analysis,
   words,
+  preferredAction,
   headingRef,
   onSelectRegion,
   onSave,
 }: {
   analysis: Analysis
   words: string[]
+  preferredAction: string | null
   headingRef: React.RefObject<HTMLHeadingElement | null>
   onSelectRegion: (id: RegionId) => void
   onSave: (checkIn: CheckIn) => boolean
 }) {
   const { region } = analysis
-  const [actionIndex, setActionIndex] = useState(0)
+  // Quem repete o último registo começa no mesmo passo; se a zona já não o tiver, fica o primeiro.
+  const [actionIndex, setActionIndex] = useState(() =>
+    Math.max(0, region.actions.findIndex((item) => item.label === preferredAction)),
+  )
   const [checkIns, setCheckIns] = useState<CheckIn[]>([])
   const action = region.actions[actionIndex]
   const hasClues = analysis.themes.length > 0
@@ -143,6 +148,7 @@ export function ResultPanel({
   safety,
   words,
   sessionKey,
+  preferredAction,
   headingRef,
   panelRef,
   onDismissAlert,
@@ -156,6 +162,7 @@ export function ResultPanel({
   safety: SafetyState
   words: string[]
   sessionKey: string
+  preferredAction: string | null
   headingRef: React.RefObject<HTMLHeadingElement | null>
   panelRef: React.RefObject<HTMLElement | null>
   onDismissAlert: () => void
@@ -210,6 +217,7 @@ export function ResultPanel({
         key={sessionKey}
         analysis={analysis}
         words={words}
+        preferredAction={preferredAction}
         headingRef={headingRef}
         onSelectRegion={onSelectRegion}
         onSave={onSave}

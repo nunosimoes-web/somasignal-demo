@@ -121,14 +121,35 @@ export type Alert = {
 
 type Rule = { label: string; level: SignLevel; pattern: RegExp }
 
-/** Todas as expressões são testadas contra texto normalizado (sem acentos, minúsculas). */
+/**
+ * Todas as expressões são testadas contra texto normalizado (sem acentos, minúsculas).
+ *
+ * As regras de crise só decidem QUANDO o painel de crise aparece; o texto do painel não muda aqui.
+ * Preferem o falso alarme ao sinal perdido, com uma exceção deliberada: «farto de viver com esta dor»
+ * fala da dor e não da vida, e não abre o painel (ver src/test/crisis-corpus.test.ts).
+ * A lista de frases está por rever por um clínico: docs/ROADMAP-conversao.md, itens 1 e 10.
+ */
+const WISH = '(quero|queria|vou|penso em|pensei em|pensar em|apetece-me|so me apetece|vontade de|quem me dera|gostava de|so queria|desejo de)'
+
 const crisisRules: RegExp[] = [
-  /\b(quero|queria|vou|penso em|pensei em|pensar em|apetece-me|so me apetece|vontade de) (morrer|matar-me|me matar|acabar com a vida|acabar com a minha vida|acabar com tudo|desaparecer para sempre)\b/,
+  new RegExp(`\\b${WISH} (morrer|matar-me|me matar|acabar com a vida|acabar com a minha vida|acabar com tudo|acabar com isto tudo|desaparecer|sumir)\\b`),
+  new RegExp(`\\b${WISH} (magoar-me|me magoar|fazer-me mal|me fazer mal|cortar-me|me cortar)\\b`),
   /\bnao (quero|queria|me apetece|vale a pena|aguento|consigo) (mais )?(viver|estar viv[oa]|continuar a viver)\b/,
+  /\b(ja )?nao aguento (mais )?(esta|a minha|a|com esta|com a) vida\b/,
+  // «farto de viver» é sobre a vida; «farto de viver com esta dor» é sobre a dor e segue o percurso normal.
+  /\b(fart[oa]|cansad[oa]|sem vontade) de viver\b(?! (com|sem|nest[ea]|ness[ea]|n[ao]|em)\b)/,
+  /\b(adormecer|dormir) e (nunca mais|nao( mais)?) acordar\b/,
+  /\b(quem me dera|queria|gostava de|so queria|preferia) (nunca mais|nao( mais)?) acordar\b/,
+  /\b(era|seria|e) melhor (eu )?(nao estar ca|nao existir|nao ter nascido|morrer|desaparecer)\b/,
+  /\b(nao queria|nao quero|quem me dera nao|preferia nao) (estar ca|existir|ter nascido)\b/,
+  /\b(a )?vida (ja )?nao (vale a pena|faz sentido|tem sentido)\b/,
+  /\bnao vejo (sentido|razao|razoes) (em|para|na) (viver|continuar|vida)\b/,
+  /\b(ideias|pensamentos) (de|sobre) (morte|morrer|me matar)\b/,
   /\b(suicid\w*|matar-me|mato-me|matava-me|automutil\w*|auto-mutil\w*)/,
   /\b(cort(o|ei|ar)-me de proposito|fazer-me mal|magoar-me de proposito|magoo-me de proposito)\b/,
   /\b(acabar com|por fim|por termo) (a )?(a )?(minha )?vida\b/,
   /\b(estaria|estava|estavam|ficavam|ficariam) melhor (morto|morta|sem mim)\b/,
+  /\bsem mim (estavam|estariam|ficavam|ficariam|estao|ficam) (todos )?melhor\b/,
   /\bpreferia (estar morto|estar morta|morrer|nao acordar)\b/,
   /\btomei (muitos|demasiados|todos os|uma data de) (comprimidos|medicamentos)\b/,
 ]
