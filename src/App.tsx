@@ -6,10 +6,11 @@ import { ChatPanel, type ChatMessage } from './components/ChatPanel'
 import { Journal } from './components/Journal'
 import { Faq, Footer, Hero, HowItWorks, Limits, Partners, Privacy } from './components/Landing'
 import { ResultPanel, type SafetyState } from './components/ResultPanel'
+import { ReturnCard } from './components/ReturnCard'
 import { regionById, starters, type RegionId } from './data/regions'
 import { detectAlert, type Alert } from './data/safety'
 import { analyse, findRegions } from './lib/analysis'
-import { journalStore } from './lib/journal'
+import { journalStore, type JournalEntry } from './lib/journal'
 import type { CheckIn } from './lib/summary'
 
 const greeting: ChatMessage = {
@@ -26,6 +27,7 @@ function App() {
   const [safety, setSafety] = useState<SafetyState>('unchecked')
   const [session, setSession] = useState(0)
   const [resultVisible, setResultVisible] = useState(false)
+  const [preferredAction, setPreferredAction] = useState<string | null>(null)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const panelRef = useRef<HTMLElement>(null)
 
@@ -106,6 +108,15 @@ function App() {
     setAlert(null)
     setSafety('unchecked')
     setSession((current) => current + 1)
+    setPreferredAction(null)
+  }
+
+  /** Quem volta retoma a zona e o passo do último registo; a confirmação de sinais nunca é saltada. */
+  function repeatLast(entry: JournalEntry) {
+    setPreferredAction(entry.action)
+    selectRegion(entry.regionId)
+    setSafety('unchecked')
+    focusResult()
   }
 
   function showExample() {
@@ -139,6 +150,7 @@ function App() {
         </header>
 
         <main>
+          <ReturnCard onRepeat={repeatLast} />
           <Hero onExample={showExample} />
 
           <div className="app-grid" id="mapa">
@@ -167,6 +179,7 @@ function App() {
               safety={safety}
               words={words}
               sessionKey={String(session)}
+              preferredAction={preferredAction}
               headingRef={headingRef}
               panelRef={panelRef}
               onDismissAlert={() => {

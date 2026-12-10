@@ -133,3 +133,77 @@ test.describe('mobile', () => {
     await expect(bar).toBeHidden()
   })
 })
+
+test.describe('regresso', () => {
+  test('quem volta vê o último registo no topo e retoma o mesmo passo, sem saltar os sinais', async ({ page }) => {
+    await page.goto('./')
+    await expect(page.getByRole('region', { name: 'Continuar de onde ficaste' })).toHaveCount(0)
+
+    await page.getByRole('group', { name: 'Zonas do corpo' }).getByRole('button', { name: 'Pescoço' }).click()
+    await result(page).getByRole('button', { name: 'Nenhum destes' }).click()
+    // Um passo que não é o primeiro da zona, para provar que o regresso o retoma.
+    await result(page).getByRole('button', { name: 'Pausa de ecrã' }).click()
+    const runner = result(page).locator('.step-runner')
+    await runner.getByRole('radio', { name: '7', exact: true }).check()
+    await runner.getByRole('button', { name: 'Começar' }).click()
+    await runner.getByRole('button', { name: 'Terminar agora' }).click()
+    await runner.getByRole('radio', { name: '5', exact: true }).check()
+    await runner.getByRole('button', { name: 'Ver o que mudou' }).click()
+    await runner.getByRole('button', { name: 'Guardar neste dispositivo' }).click()
+
+    // Nova visita: outro separador do mesmo navegador.
+    const visit = await page.context().newPage()
+    await visit.goto('./')
+    const card = visit.getByRole('region', { name: 'Continuar de onde ficaste' })
+    await expect(card).toBeInViewport()
+    await expect(card).toContainText('hoje')
+    await expect(card).toContainText('Pescoço')
+    await expect(card).toContainText('Pausa de ecrã')
+    await expect(card).toContainText('7 → 5')
+    await expect(card.getByRole('link', { name: 'Ver o registo' })).toHaveAttribute('href', '#registo')
+    await expectNoSeriousA11yIssues(visit)
+
+    await card.getByRole('button', { name: 'Repetir este passo' }).click()
+    await expect(result(visit).getByRole('heading', { name: /Pescoço: confirma primeiro/ })).toBeFocused()
+    await result(visit).getByRole('button', { name: 'Nenhum destes' }).click()
+    await expect(result(visit).getByRole('button', { name: 'Pausa de ecrã' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(result(visit).locator('.step-runner').getByRole('heading', { name: 'Pausa de ecrã' })).toBeVisible()
+
+    // Apagar os registos tira o cartão: a página não guarda mais nada sobre a visita.
+    await visit.getByRole('region', { name: 'Os teus registos' }).getByRole('button', { name: 'Apagar tudo' }).click()
+    await expect(card).toHaveCount(0)
+  })
+
+  test('o lembrete é um ficheiro de calendário gerado no navegador, sem dados de saúde', async ({ page }) => {
+    const external: string[] = []
+    page.on('request', (request) => {
+      if (!request.url().startsWith('http://127.0.0.1') && !request.url().startsWith('blob:')) {
+        external.push(request.url())
+      }
+    })
+    await page.goto('./')
+    await page.getByRole('group', { name: 'Zonas do corpo' }).getByRole('button', { name: 'Costas' }).click()
+    await result(page).getByRole('button', { name: 'Nenhum destes' }).click()
+    const runner = result(page).locator('.step-runner')
+    await runner.getByRole('radio', { name: '6', exact: true }).check()
+    await runner.getByRole('button', { name: 'Começar' }).click()
+    await runner.getByRole('button', { name: 'Terminar agora' }).click()
+    await runner.getByRole('radio', { name: '4', exact: true }).check()
+    await runner.getByRole('button', { name: 'Ver o que mudou' }).click()
+
+    const downloading = page.waitForEvent('download')
+    await runner.getByRole('button', { name: 'Lembrar-me de repetir daqui a 2 dias' }).click()
+    const download = await downloading
+    expect(download.suggestedFilename()).toBe('somasignal-lembrete.ics')
+    const stream = await download.createReadStream()
+    const chunks: Buffer[] = []
+    for await (const chunk of stream) {
+      chunks.push(chunk as Buffer)
+    }
+    const ics = Buffer.concat(chunks).toString('utf8')
+    expect(ics).toContain('BEGIN:VEVENT')
+    expect(ics).not.toMatch(/Costas|Movimento suave|→/)
+    await expect(runner.getByText(/Ficheiro de calendário descarregado/)).toBeVisible()
+    expect(external).toEqual([])
+  })
+})
