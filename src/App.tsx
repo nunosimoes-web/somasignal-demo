@@ -142,7 +142,9 @@ function App() {
             <a href="#como-funciona">Como funciona</a>
             <a href="#seguranca">Segurança</a>
             <a href="#perguntas">Perguntas</a>
-            <a href="#contacto">Contacto</a>
+            <a className="nav-keep" href="#contacto">
+              Contacto
+            </a>
             <a className="nav-cta" href="#mapa">
               Experimentar
             </a>

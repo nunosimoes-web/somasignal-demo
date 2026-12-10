@@ -1131,6 +1131,10 @@ main {
   margin-top: 14px;
 }
 
+.reminder .text-button {
+  padding-left: 0;
+}
+
 /* ---------- Secções da landing ---------- */
 
 .section {
@@ -1353,6 +1357,44 @@ main {
   user-select: all;
 }
 
+.partners .text-button.on-dark {
+  margin-top: 8px;
+  padding-left: 0;
+  color: #fff;
+}
+
+.partners .text-button.on-dark:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.partners .sample {
+  margin-top: 18px;
+}
+
+.partners .sample summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.partners .sample pre {
+  max-height: 320px;
+  margin-top: 10px;
+  padding: 14px;
+  overflow: auto;
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}
+
+.for-pros {
+  margin-top: 16px;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
 .footer {
   display: grid;
   gap: 8px;
@@ -1407,7 +1449,8 @@ main {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .topbar nav a:not(.nav-cta) {
+  /* O contacto fica sempre à mão: é o único caminho de quem vem avaliar a demo. */
+  .topbar nav a:not(.nav-cta):not(.nav-keep) {
     display: none;
   }
 
@@ -1435,6 +1478,19 @@ main {
 @media (max-width: 560px) {
   main {
     padding: 0 12px 40px;
+  }
+
+  .topbar {
+    gap: 8px;
+    padding-inline: 12px;
+  }
+
+  .topbar nav a {
+    padding: 8px 7px;
+  }
+
+  .brand-mark {
+    font-size: 16px;
   }
 
   .lead {

@@ -207,3 +207,48 @@ test.describe('regresso', () => {
     expect(external).toEqual([])
   })
 })
+
+test.describe('parceiros', () => {
+  test('o contacto está sempre à mão, mesmo em ecrã estreito', async ({ page }) => {
+    await page.goto('./')
+    const link = page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Contacto' })
+    await expect(link).toBeVisible()
+    await expect(page.locator('.hero').getByRole('link', { name: /Vê o que procuramos/ })).toHaveAttribute('href', '#contacto')
+    await link.click()
+    await expect(page.getByRole('heading', { name: 'Trabalhas em saúde, dor ou investimento?' })).toBeInViewport()
+  })
+
+  test('o endereço copia-se sem depender de um programa de email', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await page.goto('./')
+    const partners = page.locator('#contacto')
+    const mailto = await partners.getByRole('link', { name: 'Falar com a equipa' }).getAttribute('href')
+    expect(mailto).toMatch(/^mailto:somasignal@cognixhub\.com\?subject=/)
+    expect(decodeURIComponent(mailto ?? '')).toContain('Sou: (profissional de saúde / clínica ou equipa / investidor / outro)')
+
+    await partners.getByRole('button', { name: 'Copiar endereço' }).click()
+    await expect(partners.getByText('Endereço copiado.')).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('somasignal@cognixhub.com')
+  })
+
+  test('mostra um resumo de exemplo sem obrigar a fazer o percurso', async ({ page }) => {
+    await page.goto('./')
+    const sample = page.locator('#contacto details.sample')
+    await sample.getByText('Ver um resumo de exemplo, como chega à consulta').click()
+    await expect(sample.getByText(/Exemplo ilustrativo/)).toBeVisible()
+    const text = sample.getByLabel('Resumo de exemplo')
+    await expect(text).toContainText('Sinais de alerta que confirmei não ter:')
+    await expect(text).toContainText('antes 6, depois 4')
+    await expectNoSeriousA11yIssues(page)
+  })
+
+  test('a barra de topo cabe num telemóvel de 360 px', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 })
+    await page.goto('./')
+    await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Contacto' })).toBeVisible()
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(overflow).toBeLessThanOrEqual(0)
+    const bar = await page.locator('.topbar').evaluate((el) => el.scrollWidth - el.clientWidth)
+    expect(bar).toBeLessThanOrEqual(0)
+  })
+})

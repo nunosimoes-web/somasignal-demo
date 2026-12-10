@@ -1,8 +1,13 @@
 # SomaSignal demo
 
-Frontend mockup for an investor-facing psychosomatic symptom map.
+Demonstração pública de um mapa da dor, em português de Portugal: https://nunosimoes-web.github.io/somasignal-demo/
 
-The app lets a user describe pain, select a body region, and receive an exploratory interpretation: likely emotional/contextual patterns, possible causes to investigate, micro-interventions, and medical safety warnings.
+A pessoa escolhe uma zona do corpo e conta em que momentos dói. A demo mostra primeiro os sinais de alerta a excluir (112 e SNS 24), depois perguntas para observar, um passo curto com a dor medida antes e depois, e um resumo em texto para levar a uma consulta.
+
+- É exploratória: não faz diagnósticos, não dá causas e não substitui um profissional de saúde.
+- Os sinais de alerta foram adaptados de páginas públicas do NHS e ainda não foram revistos por um clínico em Portugal.
+- Funciona toda no navegador: não há conta, servidor nem analítica. O registo opcional fica em `localStorage`.
+- Contacto para clínicos, clínicas e investidores: somasignal@cognixhub.com
 
 ## Docs
 

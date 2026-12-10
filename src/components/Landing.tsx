@@ -1,5 +1,7 @@
-import { ArrowDown, ArrowRight, Ear, EyeOff, HardDrive, HeartPulse, LockKeyhole, Mail, ShieldCheck, Trash2, UserX } from 'lucide-react'
+import { ArrowDown, ArrowRight, Copy, Ear, EyeOff, HardDrive, HeartPulse, LockKeyhole, Mail, ShieldCheck, Trash2, UserX } from 'lucide-react'
+import { useState } from 'react'
 import { faq } from '../data/faq'
+import { sampleSummary } from '../lib/sample'
 
 export const CONTACT = 'somasignal@cognixhub.com'
 
@@ -32,6 +34,9 @@ export function Hero({ onExample }: { onExample: () => void }) {
             <ShieldCheck size={16} aria-hidden="true" /> Exploratório, não é diagnóstico
           </li>
         </ul>
+        <p className="for-pros">
+          Profissional de saúde, clínica ou investidor? <a href="#contacto">Vê o que procuramos e um resumo de exemplo</a>.
+        </p>
       </div>
       <aside className="hero-card" aria-labelledby="exemplo-titulo">
         <p className="label" id="exemplo-titulo">
@@ -193,7 +198,21 @@ export function Faq() {
 }
 
 export function Partners() {
+  const [copied, setCopied] = useState<'idle' | 'ok' | 'failed'>('idle')
   const subject = encodeURIComponent('SomaSignal: quero saber mais')
+  const body = encodeURIComponent(
+    'Olá,\n\nSou: (profissional de saúde / clínica ou equipa / investidor / outro)\nO que me interessa: \n\n',
+  )
+
+  async function copyAddress() {
+    try {
+      await navigator.clipboard.writeText(CONTACT)
+      setCopied('ok')
+    } catch {
+      setCopied('failed')
+    }
+  }
+
   return (
     <section className="section partners" id="contacto" aria-labelledby="titulo-contacto">
       <div>
@@ -207,13 +226,29 @@ export function Partners() {
           <li>clínicas ou equipas que queiram experimentar o resumo nas consultas;</li>
           <li>investidores interessados em saúde digital preventiva.</li>
         </ul>
+        <details className="sample">
+          <summary>Ver um resumo de exemplo, como chega à consulta</summary>
+          <p className="small">
+            Exemplo ilustrativo: a frase é um dos exemplos da página e os valores de dor não são de uma pessoa real.
+          </p>
+          <pre tabIndex={0} aria-label="Resumo de exemplo">
+            {sampleSummary(new Date())}
+          </pre>
+        </details>
       </div>
       <div>
-        <a className="button is-light is-large" href={`mailto:${CONTACT}?subject=${subject}`}>
+        <a className="button is-light is-large" href={`mailto:${CONTACT}?subject=${subject}&body=${body}`}>
           <Mail size={18} aria-hidden="true" /> Falar com a equipa
         </a>
         <p className="small">
           ou escreve para <span className="email">{CONTACT}</span>
+        </p>
+        <button className="text-button on-dark" type="button" onClick={copyAddress}>
+          <Copy size={15} aria-hidden="true" /> Copiar endereço
+        </button>
+        <p className="small" role="status">
+          {copied === 'ok' ? 'Endereço copiado.' : null}
+          {copied === 'failed' ? 'Não foi possível copiar. Seleciona o endereço acima.' : null}
         </p>
       </div>
     </section>
