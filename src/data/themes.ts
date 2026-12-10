@@ -47,7 +47,9 @@ export const themes: Theme[] = [
     id: 'conflict',
     label: 'conflito ou tensão numa relação',
     question: 'A dor varia depois de conversas difíceis?',
-    terms: ['conflito', 'discuss*', 'discuti', 'zang*', 'raiva', 'separacao', 'divorcio', 'relacao', 'namorad*', 'marido', 'mulher'],
+    // Só palavras que dizem conflito. «mulher», «marido», «namorado» e «relação» ficaram de fora:
+    // «a minha mulher diz que ressono» ou «em relação à dor» não falam de tensão nenhuma.
+    terms: ['conflito', 'discuss*', 'discuti', 'zang*', 'raiva', 'separacao', 'divorcio'],
   },
   {
     id: 'loss',

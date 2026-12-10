@@ -65,6 +65,18 @@ function App() {
     setSession((current) => current + 1)
   }
 
+  /** Tocar no mapa também responde no passo 2: antes, o painel continuava a pedir a zona. */
+  function pickOnMap(id: RegionId) {
+    if (id === regionId) {
+      return
+    }
+    selectRegion(id)
+    say({
+      sender: 'bot',
+      text: `Zona: ${regionById.get(id)?.label.toLowerCase()}. Confirma os sinais de alerta no passo 3. Se quiseres, conta aqui quando dói e as perguntas passam a ser sobre ti.`,
+    })
+  }
+
   function submitText(input: string) {
     const nextAlert = detectAlert(input)
     const mentioned = findRegions(input)[0]
@@ -162,7 +174,7 @@ function App() {
                   <span aria-hidden="true">1</span> Escolhe a zona
                 </h2>
               </div>
-              <BodyMap active={regionId} onSelect={selectRegion} />
+              <BodyMap active={regionId} onSelect={pickOnMap} />
               <p className="map-hint" role="status">
                 {regionId ? `Zona escolhida: ${regionById.get(regionId)?.label}.` : 'Toca na zona que mais te incomoda.'}
               </p>
@@ -212,7 +224,7 @@ function App() {
       </div>
 
       {analysis && !resultVisible ? (
-        <a className="jump-bar" href="#resultado">
+        <a className="jump-bar" href="#resultado" onClick={focusResult}>
           <span>
             {analysis.region.label}
             {alert ? ': vê primeiro os contactos' : safety === 'unchecked' ? ': confirma os sinais' : ': ver resultado'}
