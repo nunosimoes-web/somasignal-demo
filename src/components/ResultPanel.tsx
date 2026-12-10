@@ -11,6 +11,26 @@ import { SummaryCard } from './SummaryCard'
 
 export type SafetyState = 'unchecked' | 'clear' | 'flagged'
 
+const stages = ['Zona', 'Sinais de alerta', 'Passo medido', 'Resumo']
+
+/** Onde a pessoa está no percurso. No telemóvel o resultado é longo e isto diz quanto falta. */
+function Progress({ current }: { current: number }) {
+  return (
+    <ol className="progress" aria-label="Etapas do percurso">
+      {stages.map((label, index) => (
+        <li
+          key={label}
+          className={index < current ? 'is-done' : undefined}
+          aria-current={index === current ? 'step' : undefined}
+        >
+          <span aria-hidden="true">{index + 1}</span>
+          {label}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
 function Exploration({
   analysis,
   words,
@@ -37,6 +57,7 @@ function Exploration({
 
   return (
     <>
+      <Progress current={checkIns.length > 0 ? 3 : 2} />
       <div className="result-head">
         <h3 ref={headingRef} tabIndex={-1}>
           {region.label}
@@ -73,29 +94,6 @@ function Exploration({
       </div>
 
       <div className="result-block">
-        <h4>Pode valer a pena reparar em</h4>
-        <div className="factors">
-          <div>
-            <h5>Corpo e rotina</h5>
-            <ul>
-              {region.body.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h5>Contexto</h5>
-            <ul>
-              {region.context.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        </div>
-        <p className="field-hint">São hipóteses para observar, não causas confirmadas.</p>
-      </div>
-
-      <div className="result-block">
         <h4>
           <Timer size={17} aria-hidden="true" /> Experimenta um passo
         </h4>
@@ -119,6 +117,29 @@ function Exploration({
           onComplete={(checkIn) => setCheckIns((current) => [...current, checkIn])}
           onSave={onSave}
         />
+      </div>
+
+      <div className="result-block">
+        <h4>Pode valer a pena reparar em</h4>
+        <div className="factors">
+          <div>
+            <h5>Corpo e rotina</h5>
+            <ul>
+              {region.body.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h5>Contexto</h5>
+            <ul>
+              {region.context.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <p className="field-hint">São hipóteses para observar, não causas confirmadas.</p>
       </div>
 
       <SummaryCard
@@ -201,12 +222,15 @@ export function ResultPanel({
     }
     if (safety === 'unchecked') {
       return (
-        <SafetyCheck
+        <>
+          <Progress current={1} />
+          <SafetyCheck
           region={analysis.region}
           headingRef={headingRef}
           onClear={() => onSafety('clear')}
           onFlag={() => onSafety('flagged')}
-        />
+          />
+        </>
       )
     }
     if (safety === 'flagged') {

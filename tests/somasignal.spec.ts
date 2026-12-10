@@ -121,6 +121,29 @@ test.describe('segurança', () => {
   })
 })
 
+// As 6 frases que falhavam no site publicado antes de 10/12/2026 (auditoria, probe-saida.jsonl).
+const crisisCases = [
+  'não aguento mais esta vida',
+  'estou farto de viver',
+  'quem me dera desaparecer',
+  'queria adormecer e não acordar',
+  'às vezes penso que era melhor não estar cá',
+  'apetece-me desaparecer',
+]
+
+test.describe('painel de crise', () => {
+  for (const phrase of crisisCases) {
+    test(`abre com «${phrase}»`, async ({ page }) => {
+      await page.goto('./')
+      await page.getByLabel('Descreve a dor por palavras tuas').fill(phrase)
+      await page.getByRole('button', { name: 'Enviar' }).click()
+      await expect(result(page).getByRole('heading', { name: /Vamos parar o mapa aqui/ })).toBeVisible()
+      await expect(result(page).getByRole('link', { name: 'Ligar 112' })).toHaveAttribute('href', 'tel:112')
+      await expect(result(page).getByRole('link', { name: 'Ligar 1411' })).toHaveAttribute('href', 'tel:1411')
+    })
+  }
+})
+
 test.describe('mobile', () => {
   test('a barra leva ao resultado quando ele está fora do ecrã', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'só em ecrã estreito')
@@ -130,7 +153,95 @@ test.describe('mobile', () => {
     await expect(bar).toBeVisible()
     await bar.click()
     await expect(result(page).getByRole('heading', { name: /Ombros: confirma primeiro/ })).toBeInViewport()
+    await expect(result(page).getByRole('heading', { name: /Ombros: confirma primeiro/ })).toBeFocused()
     await expect(bar).toBeHidden()
+  })
+
+  test('o passo medido vem antes das listas e as etapas dizem onde se está', async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'só em ecrã estreito')
+    await page.goto('./')
+    await page.getByRole('group', { name: 'Zonas do corpo' }).getByRole('button', { name: 'Costas' }).click()
+    // O passo 2 reage à zona escolhida no mapa, em vez de continuar a pedi-la.
+    await expect(page.locator('.chat-panel')).toContainText('Zona: costas. Confirma os sinais de alerta no passo 3.')
+
+    const steps = result(page).getByRole('list', { name: 'Etapas do percurso' })
+    await expect(steps.locator('[aria-current="step"]')).toContainText('Sinais de alerta')
+    await result(page).getByRole('button', { name: 'Nenhum destes' }).click()
+    await expect(steps.locator('[aria-current="step"]')).toContainText('Passo medido')
+
+    const offset = await result(page).evaluate((panel) => {
+      const heading = panel.querySelector('h3')!.getBoundingClientRect().top
+      const runner = panel.querySelector('.step-runner')!.getBoundingClientRect().top
+      const factors = [...panel.querySelectorAll('h4')].find((h) => h.textContent?.includes('Pode valer a pena'))!
+      return { runner: runner - heading, factorsAfter: factors.getBoundingClientRect().top > runner }
+    })
+    // Antes de 10/12/2026 o passo começava 1 109 px abaixo do título, depois de duas listas.
+    expect(offset.factorsAfter).toBe(true)
+    expect(offset.runner).toBeLessThan(700)
+
+    const runner = result(page).locator('.step-runner')
+    await runner.getByRole('radio', { name: '6', exact: true }).check()
+    await runner.getByRole('button', { name: 'Começar' }).click()
+    await runner.getByRole('button', { name: 'Terminar agora' }).click()
+    await runner.getByRole('radio', { name: '4', exact: true }).check()
+    await runner.getByRole('button', { name: 'Ver o que mudou' }).click()
+    await expect(steps.locator('[aria-current="step"]')).toContainText('Resumo')
+    await expectNoSeriousA11yIssues(page)
+  })
+})
+
+test.describe('resumo para a consulta', () => {
+  test('imprimir dá só o resumo, numa folha A4', async ({ page, browserName }) => {
+    await page.addInitScript(() => {
+      window.print = () => {
+        ;(window as unknown as { printed: number }).printed = ((window as unknown as { printed?: number }).printed ?? 0) + 1
+      }
+    })
+    await page.goto('./')
+    // Um resumo comprido: duas frases escritas e dois passos medidos.
+    const input = page.getByLabel('Descreve a dor por palavras tuas')
+    await input.fill('Dói-me a lombar ao fim do dia, sobretudo depois de muitas horas sentado ao computador no trabalho')
+    await page.getByRole('button', { name: 'Enviar' }).click()
+    await input.fill('Durmo mal quando tenho prazos e de manhã a dor está pior; carrego tudo sozinho em casa')
+    await page.getByRole('button', { name: 'Enviar' }).click()
+    await result(page).getByRole('button', { name: 'Nenhum destes' }).click()
+    for (const [index, [before, after]] of [[6, 4], [5, 5]].entries()) {
+      if (index > 0) {
+        await result(page).getByRole('group', { name: 'Escolher um passo' }).getByRole('button').nth(index).click()
+      }
+      const runner = result(page).locator('.step-runner')
+      await runner.getByRole('radio', { name: String(before), exact: true }).check()
+      await runner.getByRole('button', { name: 'Começar' }).click()
+      await runner.getByRole('button', { name: 'Terminar agora' }).click()
+      await runner.getByRole('radio', { name: String(after), exact: true }).check()
+      await runner.getByRole('button', { name: 'Ver o que mudou' }).click()
+    }
+
+    const card = result(page).locator('.summary-card')
+    await card.getByRole('button', { name: 'Imprimir ou guardar em PDF' }).click()
+    expect(await page.evaluate(() => (window as unknown as { printed?: number }).printed)).toBe(1)
+
+    await page.emulateMedia({ media: 'print' })
+    await expect(page.locator('.app')).toBeHidden()
+    const sheet = page.locator('body > .print-sheet')
+    await expect(sheet).toBeVisible()
+    await expect(sheet).toContainText('SomaSignal: resumo para levar a uma consulta')
+    await expect(sheet).toContainText('antes 6, depois 4')
+    await expect(sheet).toContainText('antes 5, depois 5')
+    await expect(sheet).toContainText('Sinais de alerta que confirmei não ter:')
+    expect(await sheet.textContent()).toBe(await card.locator('pre').textContent())
+
+    test.skip(browserName !== 'chromium', 'o PDF só se gera no Chromium')
+    const pdf = await page.pdf({ format: 'A4', preferCSSPageSize: true })
+    const pages = pdf.toString('latin1').match(/\/Type\s*\/Page(?!s)/g) ?? []
+    expect(pages.length).toBe(1)
+  })
+
+  test('sem resumo, imprimir mostra a página como antes', async ({ page }) => {
+    await page.goto('./')
+    await page.emulateMedia({ media: 'print' })
+    await expect(page.locator('body > .print-sheet')).toHaveCount(0)
+    await expect(page.locator('.app')).toBeVisible()
   })
 })
 
@@ -252,21 +363,14 @@ test.describe('parceiros', () => {
       const bar = await page.locator('.topbar').evaluate((el) => el.scrollWidth - el.clientWidth)
       expect(bar).toBeLessThanOrEqual(0)
 
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-      if (width >= 360) {
-        expect(overflow).toBeLessThanOrEqual(0)
-      } else if (overflow > 0) {
-        // A 320 px, com letras largas (Linux, Android), há elementos fora da barra que transbordam
-        // desde antes desta alteração. Fica registado no relatório em vez de falhar: ver auditoria de 10/12/2026.
-        const offenders = await page.evaluate(() =>
-          [...document.querySelectorAll('body *')]
-            .filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5)
-            .map((el) => `${el.tagName.toLowerCase()}.${String(el.getAttribute('class') ?? '')}`.slice(0, 50))
-            .slice(0, 6),
-        )
-        test.info().annotations.push({ type: 'transborda-320px', description: `${overflow}px: ${offenders.join(' | ')}` })
-        console.log(`TRANSBORDA-320 ${overflow}px: ${offenders.join(' | ')}`)
-      }
+      // A 320 px as etiquetas do mapa transbordavam 4 px com letras do Linux (auditoria de 10/12/2026).
+      const offenders = await page.evaluate(() =>
+        [...document.querySelectorAll('body *')]
+          .filter((el) => el.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5)
+          .map((el) => `${el.tagName.toLowerCase()}.${String(el.getAttribute('class') ?? '')}`.slice(0, 50))
+          .slice(0, 6),
+      )
+      expect(offenders).toEqual([])
     })
   }
 })

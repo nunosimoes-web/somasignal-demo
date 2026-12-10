@@ -1563,3 +1563,96 @@ main {
     clip: rect(0, 0, 0, 0);
   }
 }
+
+/* ---------- Etapas do percurso ---------- */
+
+.progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.progress li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.progress li span {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 12px;
+}
+
+.progress li.is-done span {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.progress li[aria-current='step'] {
+  color: var(--ink);
+}
+
+.progress li[aria-current='step'] span {
+  border-color: var(--brand);
+  background: var(--brand);
+  color: #fff;
+}
+
+/* A 320 px, com letras largas (Android, Linux), as etiquetas do mapa transbordavam 4 px. */
+@media (max-width: 360px) {
+  .body-map {
+    --row: 42px;
+    padding-inline: 2px;
+  }
+
+  .zone {
+    padding: 0 6px;
+    font-size: 12.5px;
+  }
+}
+
+/* ---------- Impressão: só o resumo, numa folha A4 ---------- */
+
+.print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 16mm 18mm;
+  }
+
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+
+  body:has(> .print-sheet) {
+    background: #fff;
+  }
+
+  .print-sheet {
+    display: block;
+    color: #000;
+  }
+
+  .print-sheet pre {
+    margin: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
