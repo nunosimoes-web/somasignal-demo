@@ -242,13 +242,17 @@ test.describe('parceiros', () => {
     await expectNoSeriousA11yIssues(page)
   })
 
-  test('a barra de topo cabe num telemóvel de 360 px', async ({ page }) => {
-    await page.setViewportSize({ width: 360, height: 740 })
-    await page.goto('./')
-    await expect(page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Contacto' })).toBeVisible()
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    expect(overflow).toBeLessThanOrEqual(0)
-    const bar = await page.locator('.topbar').evaluate((el) => el.scrollWidth - el.clientWidth)
-    expect(bar).toBeLessThanOrEqual(0)
-  })
+  for (const width of [320, 360]) {
+    test(`a barra de topo cabe num telemóvel de ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 740 })
+      await page.goto('./')
+      const nav = page.getByRole('navigation', { name: 'Principal' })
+      await expect(nav.getByRole('link', { name: 'Contacto' })).toBeInViewport({ ratio: 1 })
+      await expect(nav.getByRole('link', { name: 'Experimentar' })).toBeInViewport({ ratio: 1 })
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(overflow).toBeLessThanOrEqual(0)
+      const bar = await page.locator('.topbar').evaluate((el) => el.scrollWidth - el.clientWidth)
+      expect(bar).toBeLessThanOrEqual(0)
+    })
+  }
 })

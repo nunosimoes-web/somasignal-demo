@@ -1480,17 +1480,31 @@ main {
     padding: 0 12px 40px;
   }
 
+  /* A barra tem de caber com qualquer tipo de letra: as do Android e do Linux são mais largas que as do macOS. */
   .topbar {
     gap: 8px;
     padding-inline: 12px;
   }
 
+  .topbar nav {
+    flex-shrink: 0;
+    gap: 2px;
+  }
+
   .topbar nav a {
-    padding: 8px 7px;
+    padding: 8px 6px;
+  }
+
+  .topbar nav a.nav-cta {
+    margin-left: 2px;
+    padding-inline: 10px;
   }
 
   .brand-mark {
+    min-width: 0;
+    overflow: hidden;
     font-size: 16px;
+    white-space: nowrap;
   }
 
   .lead {
@@ -1533,6 +1547,12 @@ main {
   .limits,
   .partners {
     padding: 22px;
+  }
+
+  @media (max-width: 420px) {
+    .brand-mark svg {
+      display: none;
+    }
   }
 
   .chat-input button[type='submit'] span {
